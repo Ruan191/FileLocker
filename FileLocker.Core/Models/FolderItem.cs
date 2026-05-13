@@ -1,15 +1,56 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace FileLocker.Core.Models
 {
-    public class FolderItem
+    public class FolderItem : INotifyPropertyChanged
     {
-        public required string Name { get; set; }
-        public bool IsVisibilityLocked { get; set; }
-        public bool IsEncrypted { get; set; }
+        private string _name = string.Empty;
+        private bool _isVisibilityLocked;
+        private bool _isEncrypted;
+
+        public required string Name
+        {
+            get => _name;
+            set
+            {
+                _name = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool IsVisibilityLocked
+        {
+            get => _isVisibilityLocked;
+            set
+            {
+                if (_isVisibilityLocked != value)
+                {
+                    _isVisibilityLocked = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool IsEncrypted
+        {
+            get => _isEncrypted;
+            set
+            {
+                if (_isEncrypted != value)
+                {
+                    _isEncrypted = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }

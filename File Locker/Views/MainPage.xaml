@@ -1,53 +1,86 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
-             x:Class="File_Locker.Views.MainPage">  
+             x:Class="File_Locker.Views.MainPage"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
 
-    <ScrollView>  
-        <VerticalStackLayout  
-            Padding="30,0"  
-            Spacing="5">  
-            <Grid>  
-                <Grid.ColumnDefinitions>  
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>  
-                <Entry Placeholder="Search" Margin="0,10,0,10" Grid.Column="0" VerticalOptions="Start" />
-                <Image Source="search_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="1" VerticalOptions="Center" />
-                <Button x:Name="FolderBtn" ImageSource="add_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="2" VerticalOptions="Center" Background="#9FD79F" CornerRadius="5"/>
-            </Grid>
-            <CollectionView ItemsSource="{Binding Folders}">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="2" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Frame Padding="2">
-                            <Frame.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnFolderTapped" />
-                            </Frame.GestureRecognizers>
-                            <Grid ColumnSpacing="4" VerticalOptions="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Image Source="folder_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="0" HorizontalOptions="Start" />
-                                <Label Text="{Binding Name}" Padding="0,10,10,10" Grid.Column="1" HorizontalOptions="Start" />
-                                <Image Source="visibility_lock_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="2" HorizontalOptions="End" IsVisible="{Binding IsVisibilityLocked}" />
-                                <Image Source="encrypted_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="3" HorizontalOptions="End" IsVisible="{Binding IsEncrypted}" />
-                            </Grid>
-                        </Frame>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-            <Button Text="Go to Files Page"
-                    Clicked="OnGoToFilesPageClicked"
+    <ContentPage.Resources>
+        <toolkit:InvertedBoolConverter x:Key="InverseBooleanConverter" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout  
+                Padding="30,0"  
+                Spacing="5"
+                IsVisible="{Binding SettingsVisible, Converter={StaticResource InverseBooleanConverter}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Entry Placeholder="Search" Margin="0,10,0,10" Grid.Column="0" VerticalOptions="Start" />
+                    <Image Source="search_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="1" VerticalOptions="Center" />
+                    <Button x:Name="FolderBtn" ImageSource="add_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="2" VerticalOptions="Center" Background="#9FD79F" CornerRadius="5"/>
+                </Grid>
+                <CollectionView ItemsSource="{Binding Folders}">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="2" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="2">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnFolderTapped" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnSpacing="4" VerticalOptions="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Source="folder_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="0" HorizontalOptions="Start" />
+                                    <Label Text="{Binding Name}" Padding="0,10,10,10" Grid.Column="1" HorizontalOptions="Start" />
+                                    <Image Source="visibility_lock_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="2" HorizontalOptions="End" IsVisible="{Binding IsVisibilityLocked}" />
+                                    <Image Source="encrypted_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="3" HorizontalOptions="End" IsVisible="{Binding IsEncrypted}" />
+                                    <Button Clicked="OnSettingsButtonClicked" ImageSource="settings_icon.png" HeightRequest="30" WidthRequest="30" Grid.Column="4" VerticalOptions="Center" Background="#304545" CornerRadius="5"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <Button Text="Go to Files Page"
+                        Clicked="OnGoToFilesPageClicked"
+                        Margin="0,20,0,0" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <VerticalStackLayout IsVisible="{Binding SettingsVisible}" VerticalOptions="Start" Padding="30,0">
+            <Border Padding="2">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Label Text="Hide" Margin="30,10,0,10" Grid.Column="0" VerticalOptions="Start" />
+                    <CheckBox x:Name="HideCheckBox" HeightRequest="30" WidthRequest="30" Grid.Column="1" VerticalOptions="Center" CheckedChanged="HideCheckBox_CheckedChanged" />
+                </Grid>
+            </Border>
+            <Border Padding="2" Margin="0,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Label Text="Encrypt" Margin="30,10,0,10" Grid.Column="0" VerticalOptions="Start" />
+                    <CheckBox x:Name="EncryptCheckBox" HeightRequest="30" WidthRequest="30" Grid.Column="1" VerticalOptions="Center" CheckedChanged="EncryptCheckBox_CheckedChanged" />
+                </Grid>
+            </Border>
+            <Button Text="Save"
+                    Clicked="OnSaveClicked"
                     Margin="0,20,0,0" />
-        </VerticalStackLayout>  
-        
-    </ScrollView>  
-
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>

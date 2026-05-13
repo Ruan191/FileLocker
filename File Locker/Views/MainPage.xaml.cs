@@ -9,8 +9,10 @@ namespace File_Locker.Views
 {
     public partial class MainPage : ContentPage
     {
+        public bool SettingsVisible { get; set; } = false;
         public ObservableCollection<FolderItem> Folders { get; set; }
         private readonly IFolderPicker _folderPicker;
+        private FolderItem _selectedFolderSettings;
 
         public MainPage(IFolderPicker folderPicker)
         {
@@ -29,11 +31,33 @@ namespace File_Locker.Views
 
         private void OnFolderTapped(object sender, EventArgs e)
         {
-            if (sender is Frame frame && frame.BindingContext is FolderItem folder)
+            if (sender is Border frame && frame.BindingContext is FolderItem folder)
             {
                 // Handle click
                 DisplayAlert("Clicked", $"You clicked {folder.Name}", "OK");
             }
+        }
+
+        private void OnSettingsButtonClicked(object sender, EventArgs e)
+        {
+            if (sender is Button button && button.BindingContext is FolderItem folder)
+            {
+                SettingsVisible = true;
+                OnPropertyChanged(nameof(SettingsVisible));
+                HideCheckBox.IsChecked = folder.IsVisibilityLocked;
+                EncryptCheckBox.IsChecked = folder.IsEncrypted;
+                _selectedFolderSettings = folder;
+            }
+        }
+
+        private void HideCheckBox_CheckedChanged(object sender, CheckedChangedEventArgs e)
+        {
+            HideCheckBox.IsChecked = e.Value;
+        }           
+
+        private void EncryptCheckBox_CheckedChanged(object sender, CheckedChangedEventArgs e)
+        {
+            EncryptCheckBox.IsChecked = e.Value;
         }
 
         private async void OnGoToFilesPageClicked(object sender, EventArgs e)
@@ -41,9 +65,25 @@ namespace File_Locker.Views
             await Shell.Current.GoToAsync(nameof(FilesPage));
         }
 
+        private async void OnSaveClicked(object sender, EventArgs e)
+        {
+            if (_selectedFolderSettings is null)
+                return;
+
+            _selectedFolderSettings.IsVisibilityLocked = HideCheckBox.IsChecked;
+            _selectedFolderSettings.IsEncrypted = EncryptCheckBox.IsChecked;
+
+            SettingsVisible = false;
+            OnPropertyChanged(nameof(SettingsVisible));
+
+            await DisplayAlert("Saved", $"Settings for {_selectedFolderSettings.Name} saved!", "OK");
+        }
+
         private async Task OnAddFolderClicked()
         {
             var result = await _folderPicker.PickAsync();
+            var newFolderItem = new FolderItem() { Name = result.Folder.Name, IsVisibilityLocked = false, IsEncrypted = false };
+            Folders.Add(newFolderItem);
             DisplayAlert("Clicked", $"You clicked {result.Folder.Name}", "OK");
         }
     }
